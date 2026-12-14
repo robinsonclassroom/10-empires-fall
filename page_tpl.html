@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siege Science: When Great Powers Fall</title>
+<meta name="claude:search" content="A color-coded student learning hub with ten history and STEAM activities about the fall of empires. Students choose one, answer questions, design and test a model, and build an exhibit card, with a progress bar, sounds and a launch range simulator.">
+<style>
+:root{--m:#800016;--g:#DECFB2;--bg:#fbf8f2;--ink:#1d1a17;--card:#fff;--line:#d9cfbd;--S:#2E7D32;--T:#1565C0;--E:#B84A00;--A:#6A1B9A;--M:#B3261E}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:84px}
+h1,h2,h3{line-height:1.25;margin:.6em 0 .35em}a{color:var(--m)}button,select,input,textarea{font:inherit}
+button{cursor:pointer;border-radius:8px;border:2px solid var(--m);background:#fff;color:var(--m);padding:8px 14px;font-weight:600}
+button.pri{background:var(--m);color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #1565C0;outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--m);color:#fff;padding:10px 14px}
+.hrow{display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:860px;margin:auto}
+header b{font-size:1.05rem}#snd{background:var(--g);border-color:var(--g);color:var(--m);padding:4px 10px;font-size:.85rem}
+.bar{max-width:860px;margin:8px auto 2px;height:14px;background:#ffffff40;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .5s}
+#ptext{max-width:860px;margin:auto;font-size:.8rem}
+.tabs{display:flex;gap:4px;max-width:860px;margin:6px auto 0;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap;padding:3px 8px;font-size:.78rem;background:transparent;color:#fff;border:1px solid #ffffff80}
+.tabs button.on{background:#fff;color:var(--m)}
+main{max-width:860px;margin:auto;padding:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.req{background:var(--g);border:2px solid var(--m)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fall{text-align:left;background:#fff;color:var(--ink);border:2px solid var(--c);border-top:12px solid var(--c);font-weight:400}
+.fall.sel{box-shadow:0 0 0 4px var(--c)}.chip{display:inline-block;background:var(--c);color:#fff;border-radius:20px;padding:1px 10px;font-size:.75rem;font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:6px}.filters button{border-color:var(--c,var(--m));color:var(--c,var(--m))}.filters button.on{background:var(--c,var(--m));color:#fff}
+textarea,input[type=text],input[type=number]{width:100%;border:1px solid #9a8f7d;border-radius:8px;padding:8px;background:#fff;color:var(--ink)}
+textarea{min-height:74px}label{display:block;font-weight:600;margin:12px 0 4px}.st{color:#5b5248;font-size:.9rem;font-weight:400}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid var(--line);padding:5px;text-align:center}
+sup a{text-decoration:none;font-size:.75em}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;color:var(--m)}
+canvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:3px solid var(--m);padding:10px;z-index:6}
+nav div{display:flex;gap:8px;max-width:860px;margin:auto}nav #next{flex:1}
+svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:6px 0;cursor:pointer}.chk input{width:22px;height:22px;flex:none;accent-color:var(--m)}.step{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+.scroll{overflow-x:auto}td input{min-width:70px}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.more button{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;border:3px solid var(--c);border-radius:14px;padding:12px;box-shadow:0 4px 0 var(--c);color:var(--ink)}
+.more .tag{background:var(--c);color:#fff;border-radius:6px;padding:2px 10px;font-size:.8rem;letter-spacing:.08em}.more .nm{font-size:1.15rem;font-weight:700}.more .go{align-self:stretch;text-align:center;background:var(--c);color:#fff;border-radius:8px;padding:8px}
+#msg{font-weight:700;color:var(--m);min-height:1.4em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="hrow"><b>Siege Science: When Great Powers Fall</b><button id="snd" aria-pressed="true">Sound: on</button></div>
+<div class="bar" role="progressbar" aria-label="Activity progress" aria-valuemin="0" aria-valuemax="7" id="pbar"><i></i></div><div id="ptext" aria-live="polite"></div><div class="tabs" id="tabs"></div></header>
+<main><div id="view"></div><p id="msg" aria-live="polite"></p></main>
+<nav><div><button id="back">&larr; Back</button><button id="next" class="pri">Mark complete &amp; next</button></div></nav>
+<script>
+const D=__DATA__;
+const STEPS=[["Start","Day 1"],["Choose","Day 1"],["Read","Day 2"],["Think","Day 2"],["Design","Day 3"],["Build & test","Days 4 to 6"],["Exhibit","Days 7 and 8"]];
+const KEY="siege-science-v1";
+let S={extra:null,step:0,done:[],sel:null,ans:{},trials:{},sound:true,filter:"all"};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let ac;
+function tone(notes){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();let t=ac.currentTime;
+ for(const [f,d] of notes){const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);t+=d*.75}}catch(e){}}
+const SND={done:[[523,.18],[659,.18],[784,.3]],move:[[440,.1]],finish:[[523,.16],[659,.16],[784,.16],[1047,.5]]};
+const fall=()=>D.falls.find(f=>f.n===S.sel);
+const cite=a=>(a||[]).map(n=>{const s=D.sources[n];return s[1]?`<sup><a href="${s[1]}" target="_blank" rel="noopener" title="${esc(s[0])}">[${n}]</a></sup>`:`<sup title="${esc(s[0])}">[${n}]</sup>`}).join("");
+const theme=k=>D.themes[k];
+const key=id=>(id==="predict"?0:S.sel||0)+":"+id;
+const field=(id,label,starter,small)=>`<label for="f_${id}">${label}${starter?` <span class="st">Start with: ${esc(starter)}</span>`:""}</label>`+(small?`<input type="text" id="f_${id}" data-k="${id}" value="${esc(S.ans[key(id)])}">`:`<textarea id="f_${id}" data-k="${id}">${esc(S.ans[key(id)])}</textarea>`);
+const srcList=ids=>`<ul>${ids.map(n=>{const s=D.sources[n];return `<li>[${n}] ${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`}).join("")}</ul>`;
+const need=()=>`<div class="box req"><h2>Choose your fall first</h2><button onclick="go(1)">Go to the 10 choices</button></div>`;
+const banner=f=>`<p style="--c:#${theme(f.k).hex}"><span class="chip">${theme(f.k).word} &middot; ${theme(f.k).name}</span> <b>${esc(f.name)}</b> (${esc(f.when)})</p>`;
+const ck=(id)=>`data-ck="${id}" ${S.ans[key(id)]?"checked":""}`;
+const mats=(a,p)=>a.mats.map((m,i)=>`<label class="chk"><input type="checkbox" ${ck(p+"_g"+i)}> ${esc(m)}</label>`).join("");
+const done=(a,p)=>a.steps.filter((_,i)=>S.ans[key(p+"_s"+i)]).length;
+const finished=(a,p)=>done(a,p)===a.steps.length;
+function calc(a,p){a.rows.forEach((_,r)=>{const v=a.cols.map((c,i)=>/^Try/.test(c)?parseFloat(S.ans[key(p+"_t"+r+"_"+i)]):NaN).filter(x=>!isNaN(x));
+ a.cols.forEach((c,i)=>{const el=$("#"+p+"_t"+r+"_"+i);if(el&&el.tagName==="TD")el.textContent=!v.length?"":c==="Range"?(Math.max(...v)-Math.min(...v)).toFixed(1):(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1)})})}
+const sheetTable=(a,p)=>{const auto=c=>/^(Average|Mean|Range)$/.test(c)&&a.cols.some(x=>/^Try/.test(x));return `<div class="scroll"><table><tr>${a.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${a.rows.map((row,r)=>`<tr><th>${esc(row)}</th>${a.cols.slice(1).map((c,j)=>{const i=j+1,id=p+"_t"+r+"_"+i;return auto(c)?`<td id="${id}"></td>`:`<td><input type="text" ${/^Try/.test(c)?'inputmode="decimal"':''} aria-label="${esc(row+", "+c)}" data-k="${id}" value="${esc(S.ans[key(id)])}"></td>`}).join("")}</tr>`).join("")}</table></div>`};
+function activity(a,p,f){return `<div class="box req"><h2>${esc(a.title)}</h2><p><span class="chip" style="--c:#${theme(a.k).hex}">${theme(a.k).name}</span> <b>Goal:</b> ${esc(a.goal)}</p><p class="st">Time: ${esc(a.time)}</p></div>
+<div class="box"><h3>1. Look at the design</h3>${a.svg}${p==="m"?"":`<h3>Materials</h3>${mats(a,p)}`}</div>
+<div class="box"><h3>2. Follow the steps</h3><p id="scount" aria-live="polite"><b>${done(a,p)} of ${a.steps.length} steps done</b></p>${a.steps.map((t,i)=>`<label class="chk step"><input type="checkbox" ${ck(p+"_s"+i)}> <span><b>Step ${i+1}.</b> ${esc(t)}</span></label>`).join("")}${a.src.length?`<p class="st">Design and physics sources: ${cite(a.src)}</p>`:""}</div>
+<div class="box"><h3>3. Predict</h3>${field(p+"_pred","My prediction",a.predict)}<h3>4. Record</h3>${sheetTable(a,p)}</div>
+<div class="box"><h3>5. Explain</h3>${a.qs.map((q,i)=>field(p+"_q"+i,(i+1)+". "+esc(q[0]),q[1])).join("")}<details><summary>Word help</summary>${f.sheet.words.map(w=>`<p><b>${esc(w[0])}:</b> ${esc(w[1])}</p>`).join("")}</details></div>
+${a.launch?rangeBox():""}`}
+const extraView=f=>`${banner(f)}<p><button data-x="close">&larr; Back to my main build</button></p>${activity(f.extra[S.extra],"x"+S.extra,f)}<p><button data-x="close">&larr; Back to my main build</button></p>`;
+const rangeBox=()=>`<div class="box"><h3>Range tool (an ideal model)</h3><p>No air resistance, level ground.${cite([30])} Real launchers will differ from these numbers.</p>
+<label for="ang">Launch angle: <span id="angv"></span></label><input type="range" id="ang" min="10" max="80" value="45" style="width:100%">
+<label for="spd">Launch speed: <span id="spdv"></span></label><input type="range" id="spd" min="1" max="8" step="0.5" value="4" style="width:100%">
+<canvas id="cv" width="700" height="280" role="img" aria-label="Path of the launched object"></canvas><p id="rng" aria-live="polite"></p><button id="fire" class="pri">Launch</button></div>`;
+const VIEWS=[
+()=>`<div class="box req"><h2>Why do great powers fall?</h2><p><b>Goal:</b> Look for patterns in the past that help you think about groups you belong to today.</p>${D.lead.map(x=>`<p>${esc(x[0])}${cite(x[1])}</p>`).join("")}</div>
+<div class="box"><h3>Five kinds of weak points</h3><table><tr><th>Weak point</th><th>Look for</th></tr>${D.weak.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td></tr>`).join("")}</table></div>
+<div class="box"><h3>The physics of the siege</h3>${D.physics.map(x=>`<p>${esc(x[0])}${cite(x[1])}</p>`).join("")}<p class="st">These are classroom models. Targets are rings or boxes, never people.</p></div>
+<div class="box">${field("predict","Predict: which weak point do you think matters most, and why?","I predict ___ because ___.")}</div>`,
+()=>`<div class="box"><h2>Choose 1 of 10 falls</h2><p>The color shows the main STEAM skill you will use.</p><div class="filters"><button data-f="all" class="${S.filter==="all"?"on":""}">All</button>${Object.entries(D.themes).map(([k,t])=>`<button data-f="${k}" style="--c:#${t.hex}" class="${S.filter===k?"on":""}">${t.word} ${t.name}</button>`).join("")}</div></div>
+<div class="grid">${D.falls.filter(f=>S.filter==="all"||f.k===S.filter).map(f=>`<button class="fall ${S.sel===f.n?"sel":""}" style="--c:#${theme(f.k).hex}" data-n="${f.n}" aria-pressed="${S.sel===f.n}"><span class="chip">${theme(f.k).name}</span><h3>${f.n}. ${esc(f.name)}</h3><div>${esc(f.when)}</div><div><b>Build:</b> ${esc(f.project)}</div><div class="st">${f.launcher?"Includes a catapult or trebuchet link":"No launcher history in this one"}</div></button>`).join("")}</div>`,
+()=>{const f=fall();if(!f)return need();const p=f.sheet;return `${banner(f)}<div class="box req"><p><b>Goal:</b> ${esc(p.goal)}</p></div>
+<div class="box"><h3>Where in the world</h3><p>${esc(p.where)}${cite(p.where_src)}</p><p>${esc(f.lens)}</p><h3>What happened</h3>${f.story.map(x=>`<p>${esc(x[0])}${cite(x[1])}</p>`).join("")}</div>
+<div class="box req"><h3>${esc(p.box[0])}</h3><p>${esc(p.box[1])}</p></div>
+<div class="box"><h3>Words to know</h3>${p.words.map(w=>`<p><b>${esc(w[0])}:</b> ${esc(w[1])}</p>`).join("")}</div>
+<div class="box"><h3>Evidence A</h3><p>${esc(f.ab[0][0])}${cite(f.ab[0][1])}</p><h3>Evidence B</h3><p>${esc(f.ab[1][0])}${cite(f.ab[1][1])}</p><p class="st">Both are summaries in our words, not quotations.</p></div>
+<div class="box"><details><summary>Read more (optional)</summary>${srcList(f.srcs)}</details><p><b>Puzzle to think about:</b> ${esc(f.puzzle)}</p></div>`},
+()=>{const f=fall();if(!f)return need();return `${banner(f)}<div class="box req"><h2>Think like a historian</h2>${f.sheet.qs.map((q,i)=>field("q"+i,(i+1)+". "+q[0]+": "+esc(q[1]),q[2])).join("")}</div>
+<div class="box"><h3>Share</h3><p>Tell a neighbor one answer and why. What did they add or ask?</p>${field("share","My neighbor added or asked")}</div>`},
+()=>{const f=fall();if(!f)return need();const a=f.build;return `${banner(f)}<div class="box req"><h2>Plan it: ${esc(a.title)}</h2><p><b>Goal:</b> ${esc(a.goal)}</p></div>
+<div class="box"><h3>1. Look at the design</h3>${a.svg}</div>
+<div class="box"><h3>2. Gather your materials</h3>${mats(a,"m")}</div>
+<div class="box"><h3>3. Fill in your plan</h3><p><b>Prototype path:</b> build it on the next screen. <b>Wireframe path:</b> ${esc(f.wire)}</p>
+${field("path","My path","I will make a ___ (prototype or wireframe).",true)}${field("team","My team and jobs","Builder: ___ Historian: ___ Tester: ___")}${field("design","My design","My design will look like ___. The most important part is ___ because ___.")}</div>
+<div class="box"><h3>Safety</h3><ul>${D.safety.map(x=>`<li>${esc(x[0])}${cite(x[1])}</li>`).join("")}</ul></div>`},
+()=>{const f=fall();if(!f)return need();if(S.extra!==null&&f.extra[S.extra])return extraView(f);return `${banner(f)}${activity(f.build,"m",f)}
+<div class="box">${field("rev","Fix it log","First ___ happened. I changed ___. Then ___.")}</div>
+<div class="box"><h3>Want more? Tap a button to open another activity</h3><p class="st">Optional. Each one has a picture, steps and a sheet to fill in.</p><div class="more">${f.extra.map((x,i)=>`<button data-x="${i}" style="--c:#${theme(x.k).hex}"><span class="tag">${theme(x.k).name.toUpperCase()}</span><span class="nm">${esc(x.title)}</span><span class="go">${finished(x,"x"+i)?"&#10003; Done. Open again":"Open activity &rarr;"}</span></button>`).join("")}</div></div>`},
+()=>{const f=fall();if(!f)return need();return `${banner(f)}<div class="box req"><h2>My exhibit card</h2>
+${field("claim","Claim: why did this power fall?","___ fell mainly because ___.")}
+${field("evid","Evidence: at least 3 facts, each with its source number")}
+${field("reason","Reasoning: connect your evidence to your claim. Name a second weak point.","This shows ___. A second weak point was ___.")}
+${f.sheet.legacy?field("legacy","Why it still matters. Clue: "+esc(f.sheet.legacy[0])+cite(f.sheet.legacy[1]),"This still matters because ___."):field("legacy","Why does this story still matter today?","It matters because ___.")}
+${field("safe","School council safeguard: one rule or habit that would help our school with this kind of weak point. If no honest link fits, say why.","Our school could ___ because ___.")}
+${field("sources","Sources I used")}
+<p><button id="copy">Copy all my work</button></p><textarea id="out" hidden aria-label="My work to copy"></textarea>
+<p class="st">Your typing is saved only in this browser. Copy it into Google Classroom when you finish.</p></div>
+<div class="box"><h3>All sources for this fall</h3>${srcList(f.srcs)}</div>`}
+];
+function progress(){const n=S.done.length;$("#pbar i").style.width=(n/STEPS.length*100)+"%";$("#pbar").setAttribute("aria-valuenow",n);$("#ptext").textContent=`${n} of ${STEPS.length} steps complete. Now: ${STEPS[S.step][0]} (${STEPS[S.step][1]})`}
+function render(msg){
+ $("#tabs").innerHTML=STEPS.map((s,i)=>`<button data-s="${i}" class="${i===S.step?"on":""}">${S.done.includes(i)?"&#10003; ":""}${s[0]}</button>`).join("");
+ $("#view").innerHTML=VIEWS[S.step]();$("#msg").textContent=msg||"";$("#back").disabled=S.step===0;
+ $("#next").innerHTML=S.step===STEPS.length-1?"Finish":"Mark complete &amp; next";progress();
+ const f=fall();if(S.step===5&&f){const x=S.extra!==null&&f.extra[S.extra],p=x?"x"+S.extra:"m";calc(x||f.build,p);if($("#cv"))draw(1);if(x)$("#next").innerHTML="Back to my main build"}
+}
+function go(i){S.extra=null;S.step=i;save();render();scrollTo(0,0);tone(SND.move)}
+let anim;
+function draw(frac){const c=$("#cv");if(!c)return;const g=c.getContext("2d"),a=+$("#ang").value,v=+$("#spd").value,th=a*Math.PI/180,k=9.81;
+ const R=v*v*Math.sin(2*th)/k,T=2*v*Math.sin(th)/k,sc=96;
+ $("#angv").textContent=a+" degrees";$("#spdv").textContent=v+" meters per second";
+ g.clearRect(0,0,700,280);g.fillStyle="#DECFB2";g.fillRect(0,260,700,20);g.fillStyle="#1d1a17";g.font="14px sans-serif";
+ for(let m=0;m<=6;m++){g.fillRect(20+m*sc,256,2,8);g.fillText(m+" m",14+m*sc,276)}
+ g.strokeStyle="#800016";g.lineWidth=3;g.beginPath();let x=20,y=260;g.moveTo(x,y);
+ for(let i=1;i<=60*frac;i++){const t=T*i/60;x=20+v*Math.cos(th)*t*sc;y=260-(v*Math.sin(th)*t-k*t*t/2)*sc;g.lineTo(x,y)}
+ g.stroke();g.fillStyle="#800016";g.beginPath();g.arc(x,y,7,0,7);g.fill();
+ $("#rng").textContent=`Ideal range: ${R.toFixed(2)} meters. Time in the air: ${T.toFixed(2)} seconds.`}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="snd"){S.sound=!S.sound;save();setSnd();tone(SND.done)}
+ else if(b.dataset.s!==undefined)go(+b.dataset.s);
+ else if(b.dataset.f){S.filter=b.dataset.f;save();render()}
+ else if(b.dataset.n){if(S.sel!==+b.dataset.n)S.done=S.done.filter(i=>i<2);S.sel=+b.dataset.n;S.extra=null;save();render("Choice saved: "+fall().name);tone(SND.move)}
+ else if(b.dataset.x!==undefined){S.extra=b.dataset.x==="close"?null:+b.dataset.x;save();render();scrollTo(0,0);tone(SND.move)}
+ else if((b.id==="back"||b.id==="next")&&S.step===5&&S.extra!==null){S.extra=null;save();render();scrollTo(0,0);tone(SND.move)}
+ else if(b.id==="back")go(S.step-1);
+ else if(b.id==="next"){const need={1:S.sel?null:"Pick one fall before you go on.",3:S.ans[key("q0")]?null:"Answer question 1 before you go on.",4:S.ans[key("design")]?null:"Describe your design before you go on.",6:S.ans[key("claim")]?null:"Write your claim before you finish."}[S.step];
+   if(need){$("#msg").textContent=need;return}
+   if(S.step>1&&!S.sel){go(1);return}
+   const isNew=!S.done.includes(S.step);if(isNew)S.done.push(S.step);
+   const last=S.step===STEPS.length-1,all=S.done.length===STEPS.length;if(!last)S.step++;S.extra=null;save();
+   render(last?(all?"All 7 steps complete. Great work! Copy your work into Google Classroom.":"Saved. Some earlier steps still need to be marked complete."):"Step complete!");
+   if(!last)scrollTo(0,0);tone(all&&last?SND.finish:isNew?SND.done:SND.move)}
+ else if(b.id==="copy"){const f=fall();const rows=[["Predict","predict"],...f.sheet.qs.map((q,i)=>[q[1],"q"+i]),["Share","share"],["Path","path"],["Team","team"],["Design","design"],["Fix it log","rev"],["Claim","claim"],["Evidence","evid"],["Reasoning","reason"],["Why it still matters","legacy"],["School safeguard","safe"],["Sources","sources"]];
+   const sheetText=(a,p,always)=>{const used=Object.keys(S.ans).some(k=>k.startsWith(key(p+"_"))&&S.ans[k]);if(!used&&!always)return "";
+     return "\n\n--- "+a.title+" ---\nSteps done: "+done(a,p)+" of "+a.steps.length+"\nPrediction: "+(S.ans[key(p+"_pred")]||"")+"\n"+a.cols.join(" | ")+"\n"+a.rows.map((r,i)=>r+" | "+a.cols.slice(1).map((c,j)=>{const v=a.cols.map((h,k)=>/^Try/.test(h)?parseFloat(S.ans[key(p+"_t"+i+"_"+k)]):NaN).filter(x=>!isNaN(x));
+     if(/^(Average|Mean|Range)$/.test(c)&&v.length)return (c==="Range"?Math.max(...v)-Math.min(...v):v.reduce((x,y)=>x+y,0)/v.length).toFixed(1);
+     return S.ans[key(p+"_t"+i+"_"+(j+1))]||""}).join(" | ")).join("\n")+"\n"+a.qs.map((q,i)=>q[0]+": "+(S.ans[key(p+"_q"+i)]||"")).join("\n")};
+   const text=f.name+"\n\n"+rows.map(r=>r[0]+": "+(S.ans[key(r[1])]||S.ans["0:"+r[1]]||"")).join("\n\n")+sheetText(f.build,"m",true)+f.extra.map((x,i)=>sheetText(x,"x"+i)).join("");
+   const o=$("#out");o.value=text;o.hidden=false;o.select();
+   (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>$("#msg").textContent="Copied. Paste into Google Classroom.").catch(()=>$("#msg").textContent="Select the text in the box and copy it.")}
+ else if(b.id==="fire"){cancelAnimationFrame(anim);const t0=performance.now();tone([[180,.12],[320,.18]]);const run=t=>{const p=Math.min(1,(t-t0)/900);draw(p);if(p<1)anim=requestAnimationFrame(run)};anim=requestAnimationFrame(run)}
+});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.k){S.ans[key(t.dataset.k)]=t.value;save();const f=fall();if(S.step===5&&f&&/_t/.test(t.dataset.k)){const x=S.extra!==null&&f.extra[S.extra];calc(x||f.build,x?"x"+S.extra:"m")}}
+ else if(t.dataset.ck){S.ans[key(t.dataset.ck)]=t.checked?"yes":"";save();const f=fall(),x=S.extra!==null&&f.extra[S.extra],a=x||f.build,p=x&&S.step===5?"x"+S.extra:"m";
+   const c=$("#scount");if(c&&/_s/.test(t.dataset.ck))c.innerHTML=`<b>${done(a,p)} of ${a.steps.length} steps done</b>${finished(a,p)?" Activity steps complete!":""}`;
+   if(t.checked)tone(/_s/.test(t.dataset.ck)&&finished(a,p)?SND.done:SND.move)}
+ else if(t.id==="ang"||t.id==="spd")draw(1)});
+function setSnd(){$("#snd").textContent="Sound: "+(S.sound?"on":"off");$("#snd").setAttribute("aria-pressed",S.sound)}
+setSnd();render();
+</script></body></html>

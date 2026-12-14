@@ -73,20 +73,31 @@ def act(d,f,a,key,extra=False):
 
 # ---------------- student packet
 F=bp.falls()
+import reading
+def yt(d,label,v):
+    p=d.add_paragraph(); p.add_run(label+": ").bold=True; link(p,"https://www.youtube.com/watch?v="+v["id"],v["title"]); d.add_paragraph("Watch for: "+v["task"])
 def sheet(d,f):
     sh=f["sheet"]; th=c.THEMES[f["k"]]
     d.add_page_break()
     color_bar(d,f'{th["word"]} | {th["name"].upper()}  ·  {f["n"]}. {f["name"]} ({f["when"]})',th["hex"])
     d.add_heading("Read",2); p=d.add_paragraph(); p.add_run("Goal: ").bold=True; p.add_run(sh["goal"])
     cited(d,sh["where"],sh["where_src"]); 
+    d.add_picture(f'maps/{f["n"]}.png',width=Inches(6.0))
+    cited(d,"Borders are approximate and may not match the exact year of the story. City dots are placed by approximate modern location.",[40,41]+([42] if f["n"]==8 else []))
     for t,i in f["story"]: cited(d,t,i)
+    d.add_heading("Dig deeper",3)
+    for t,i in f["more"]: cited(d,t,i)
+    yt(d,"Video 1",f["rv"])
     p=d.add_paragraph(); p.add_run(sh["box"][0]+" ").bold=True; p.add_run(sh["box"][1])
     p=d.add_paragraph(); p.add_run("Words to know: ").bold=True; p.add_run("; ".join(f"{a} = {b}" for a,b in sh["words"]))
     cited(d,"Evidence A: "+f["ab"][0][0],f["ab"][0][1]); cited(d,"Evidence B: "+f["ab"][1][0],f["ab"][1][1])
-    d.add_paragraph(f["lens"])
-    d.add_heading("Think like a historian",2)
-    for i,(lab,q,st) in enumerate(sh["qs"]):
-        p=d.add_paragraph(); p.add_run(f"{i+1}. {lab}: ").bold=True; p.add_run(q)
+    d.add_heading("Questions",2); n=f["n"]; R=reading.R[n]
+    pp=d.add_paragraph("Answer in your own Google Doc: "); link(pp,f["doc"],"make your copy"); d.add_paragraph("Or write on this page if your teacher prints it.")
+    qs=[(t,"The reading says ___.") for t in R[3]]+[(f["lens"].replace("Map it: ","Map: "),"On the map I see ___."),(R[1]["task"],"The video shows ___.")]
+    qs+=[(f"{a}: {b}",s_) for a,b,s_ in sh["qs"]]+[(R[2]["task"],"The video shows ___.")]+[(t,"I think ___ because ___.") for t in R[4]]
+    for i,(q,st) in enumerate(qs,1):
+        if i==8: yt(d,"Video 2",f["tv"])
+        d.add_paragraph().add_run(f"{i}. {q}").bold=True
         d.add_paragraph("Start with: "+st).runs[0].italic=True; lines(d,2)
     d.add_heading("My weak point card",2)
     table(d,[["Weak point","One fact and its source number","Why it still matters","School safeguard (or why none fits)"],["\n\n\n","","",""]],[1.3,2.1,1.7,1.9])
@@ -146,7 +157,7 @@ bullets(d,["I found no STEAM night theme colors in your files. Colors follow the
  "Timing assumes 50-minute periods, as in your scope and sequence. It has not been tried with a class.",
  "Falls 6 to 10 come before students study Units 4 and 5. The reading on each page gives the background they need.",
  "Supply counts are my estimates for about 30 students in 10 teams.",
- "No new videos are included, because none were watched or filter tested.",
+ "Each fall has two YouTube videos, found by search. I have not watched any of them. Preview all of them and test your school filter. Crash Course uses joking narration, so check those especially.",
  "The diagrams are my own drawings. The catapult steps follow a university extension lesson [31] and the trebuchet designs are adapted from a pencil trebuchet activity [39]. I have not physically built any of the designs, so test build each one before class.",
  "Trips per day, map scales and counts in the activities are classroom estimates or student data, not historical figures.",
  "Sources are mostly reference works (World History Encyclopedia, EBSCO, OpenStax, Wikipedia). Before outside review, consider replacing the Wikipedia citations with scholarly sources."])
@@ -165,7 +176,7 @@ d.add_paragraph("Hook options:")
 bullets(d,["Science: lift a book with a ruler; move the pencil pivot and ask what changed.","Engineering: ask which of two paper walls will survive a tossed pom-pom.","Art: show a picture of a ruin and ask what had to go wrong.","Math: put ten fall dates on a floor timeline and look for gaps and clusters.","Technology: ask what would stop working at school if messages stopped for a day."])
 d.add_heading("Days 2 to 8",1)
 table(d,[["Day","Open (5 min)","Work (40 min)","Close (5 min)"],
-["2","Which weak point did you predict?","Read your fall's page; answer three questions; fill the weak point card.","Share one answer with a neighbor."],
+["2","Which weak point did you predict?","Copy your question sheet; read, watch and answer questions 1 to 10; fill the weak point card (may need a second period).","Share one answer with a neighbor."],
 ["3","Show a labeled and an unlabeled sketch. Which could you build?","Design; collect supplies list; assign roles (builder, historian, tester). Safety talk.","Teacher sign-off."],
 ["4","Check the checkpoint rubric.","Build a first prototype or finish the wireframe. Score as you circulate.","Name one thing to change after break."],
 ["5","Reread your weak point card.","Return checkpoints; build or revise.","Record one change and why."],
@@ -190,7 +201,29 @@ d.add_heading("Final rubric (Day 8, 40 points)",1)
 table(d,[["Criterion","Points","Full credit"]]+[list(x) for x in c.FINAL],[2.0,.7,4.3])
 d.add_heading("Question look-fors",1)
 LOOK={1:["Machines slowed or damaged the attack; they did not stop Rome.","Any date with a reason tied to loss of freedom.","Mountains separate and protect."],2:["Tyre was offshore.","Either, supported.","Names a real channel and weak point."],3:["Supplies and help could not arrive by sea.","Who wrote it, when, and whether other accounts agree.","Reasoned view; keep discussion respectful."],4:["Any order with a reason.","More pullers, more force, longer throw.","Confusion, conflict, or slow decisions."],5:["Cause paired with evidence that could test it.","Either view with the eastern half addressed.","A real rule and its reason."],6:["Water protected other sides.","Walls that held before could be broken.","A realistic protection."],7:["Libraries reopened; later events also mattered.","Water and transport; flood or route for attack.","A real record with a reason."],8:["Engineers from Southwest Asia built it.","Also long siege and other pressures.","Heavier weight usually throws harder, up to the limits of the build."],9:["Any ranking with evidence.","Admitting failure is unlikely to be boasting; compare other accounts.","Lake farming; island can be cut off."],10:["Divided leadership and weaker forces.","Resentment of rule by force.","A real belonging practice."]}
-table(d,[["Fall","Q1","Q2","Q3"]]+[[x["name"]]+LOOK[x["n"]] for x in F],[1.6,1.8,1.8,1.8],size=9)
+table(d,[["Fall","Q5","Q6","Q7"]]+[[x["name"]]+LOOK[x["n"]] for x in F],[1.6,1.8,1.8,1.8],size=9)
+d.add_heading("Question sheets and videos",1)
+p=d.add_paragraph("Before class: open the folder "); link(p,reading.FOLDER,"Siege Science Student Sheets"); p.add_run(", choose Share, and give students view access (your school domain, or anyone with the link). The folder holds all 50 sheets, so one setting covers them. Without it, the copy links will not work for students. Test one link from a student account.")
+d.add_paragraph("All student writing now happens in Google Docs. The web page has no typing boxes. It records that a student tapped a copy button and checked a box, but it cannot see inside a Doc, so collect the copies in Google Classroom.")
+d.add_paragraph("Each student makes two copies for the chosen fall: the question sheet (questions 1 to 10, notes and warm-ups) and the main activity sheet (design plan, sections 3 to 5, fix it log and exhibit card). Each Want more activity adds one more sheet. The paper packet still works as a no-computer option.")
+table(d,[["Fall","Question sheet","Video 1 (Read)","Video 2 (Think)"]]+[[f["name"],"","",""] for f in F],[1.6,1.1,2.15,2.15],size=9)
+t=d.tables[-1]
+for r,f in enumerate(F,1):
+    for col,(u,label) in enumerate([(f["doc"],"Make a copy"),("https://www.youtube.com/watch?v="+f["rv"]["id"],f["rv"]["title"]),("https://www.youtube.com/watch?v="+f["tv"]["id"],f["tv"]["title"])],1):
+        cell=t.cell(r,col); cell.text=""; link(cell.paragraphs[0],u,label)
+d.add_heading("Activity sheets (sections 3, 4 and 5)",1)
+d.add_paragraph("Each title opens a copy of that sheet.")
+table(d,[["Fall","Main build","Want more 1","Want more 2","Want more 3"]]+[[f["name"],"","","",""] for f in F],[1.1,1.35,1.35,1.35,1.35],size=8)
+t=d.tables[-1]
+for r,f in enumerate(F,1):
+    for col,a in enumerate([f["build"]]+f["extra"],1):
+        cell=t.cell(r,col); cell.text=""; link(cell.paragraphs[0],a["doc"],a["title"])
+d.add_heading("Practice simulators",1)
+d.add_paragraph("Every build and test page has a simulator: 40 in all. Each uses made-up practice numbers, not historical or lab data, and none was compared with a physical build. Students can use one to predict or rehearse, then record real test results. If a team cannot build or test, have them write the word simulator beside those numbers on the sheet. Simulator settings reset when a student leaves the page.")
+d.add_heading("Look-fors for questions 1, 2, 9 and 10",2)
+table(d,[["Fall","Q1","Q2","Q9","Q10"]]+[[x["name"]]+reading.KEYS[x["n"]] for x in F],[1.2,1.45,1.45,1.45,1.45],size=8)
+d.add_paragraph("Questions 3, 4 and 8 ask what the student sees on the map or in the video, so accept accurate details. Look-fors for questions 5 to 7 are in the table above under Question look-fors.")
+d.add_paragraph("Plan for about two class periods for Read and Think now that both are longer, or assign one video as homework. This is an estimate that has not been tried with a class.")
 d.add_heading("World Culture Night selection",1)
 bullets(d,["Nominate by rubric score and peer vote. Aim for at least one project per color, up to 10.",
  "Each display: color sign, the fall on a map, the model or wireframe, the exhibit card, and sources.",

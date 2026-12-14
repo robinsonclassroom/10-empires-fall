@@ -20,7 +20,7 @@ def head(d,kind,f,title,hexc,who):
     color_bar(d,f'{kind.upper()}  ·  Fall {f["n"]}  ·  {f["name"]}',hexc)
     if title: d.add_heading(title,1)
     d.add_paragraph(who)
-    p=d.add_paragraph("The step numbers here match the step numbers on the "); link(p,PAGE,"student page"); p.add_run(". Do the parts in order.")
+    p=d.add_paragraph("The step numbers here match the step numbers on the student page (the website where you got this sheet). Do the parts in order.")
 def save(d,key,title):
     path=f"v2/{key}.docx"; d.save(path); subprocess.run(["zip","-qd",path,"*/"],capture_output=True)
     print(key,f"sha256:{hashlib.sha256(open(path,'rb').read()).hexdigest()}:{os.path.abspath(path)}","|",title)

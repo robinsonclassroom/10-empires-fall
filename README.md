@@ -2,6 +2,16 @@
 
 Grade 9 World History and World Geography exploration: 10 empire falls, STEAM builds, and a Harry Potter themed STEAM night station.
 
+## Students start here
+
+**https://robinsonclassroom.github.io/10-empires-fall/**
+
+Pick one fall and follow steps 1 to 7. The STEAM Night button at the top opens the five wizarding stations. The page has buttons to make your own copy of each Google Doc.
+
+No computer? Use the [student packet](printables/Siege%20Science%20Student%20Packet.docx) and [Want More sheets](printables/Siege%20Science%20Want%20More%20Sheets.docx).
+
+## For the teacher
+
 Open `index.html` in a browser to use the student page.
 
 ## Rebuild

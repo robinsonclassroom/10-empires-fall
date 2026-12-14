@@ -5,7 +5,7 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 import content as c, sheets as s, build_page as bp, builds as b
-PAGE="https://claude.ai/artifact/LTJNgMZ1B37du58rQvN35C"
+PAGE="https://robinsonclassroom.github.io/10-empires-fall/"
 M=RGBColor(0x80,0,0x16); SRC=bp.DATA["sources"]
 def doc():
     d=Document(); sec=d.sections[0]; sec.page_width,sec.page_height=Inches(8.5),Inches(11)

@@ -56,16 +56,16 @@ def act(d,f,a,key,extra=False):
     d.add_heading(a["title"],1)
     d.add_paragraph("Name: ______________________   Team: ______________   Date: __________")
     p=d.add_paragraph(); p.add_run("Goal: ").bold=True; p.add_run(a["goal"]+"  Time: "+a["time"]+".")
-    d.add_heading("1. Look at the design",2); d.add_picture(f"dia/{key}.png",width=Inches(5.0))
-    d.add_heading("2. Gather your materials",2); d.add_paragraph("    ".join("\u2610 "+m for m in a["mats"]))
-    d.add_heading("3. Follow the steps (check each box)",2)
-    for i,t in enumerate(a["steps"],1): d.add_paragraph(f"\u2610 Step {i}. {t}").paragraph_format.space_after=Pt(2)
+    d.add_heading("Step 5 Design: look at the design",2); d.add_picture(f"dia/{key}.png",width=Inches(5.0))
+    d.add_heading("Gather your materials",2); d.add_paragraph("    ".join("\u2610 "+m for m in a["mats"]))
+    d.add_heading("Step 6 Build & test: build checklist",2)
+    for i,t in enumerate(a["steps"],1): d.add_paragraph(f"\u2610 Task {i}. {t}").paragraph_format.space_after=Pt(2)
     if a["src"]: cited(d,"Design and physics sources:",a["src"])
-    d.add_heading("4. Predict",2).paragraph_format.page_break_before=True; d.add_paragraph(a["predict"]); lines(d,2)
-    d.add_heading("5. Record",2)
+    d.add_heading("6A Predict (before you test)",2).paragraph_format.page_break_before=True; d.add_paragraph(a["predict"]); lines(d,2)
+    d.add_heading("6B Record",2)
     w=min(1.8,7/len(a["cols"])); first=1.7 if len(a["cols"])<5 else 1.4
     table(d,[a["cols"]]+[[r]+["\n"]*(len(a["cols"])-1) for r in a["rows"]],[first]+[(7-first)/(len(a["cols"])-1)]*(len(a["cols"])-1),size=9)
-    d.add_heading("6. Explain",2)
+    d.add_heading("6C Explain",2)
     for i,(q,st) in enumerate(a["qs"],1):
         d.add_paragraph(f"{i}. {q}").runs[0].bold=True
         d.add_paragraph("Start with: "+st).runs[0].italic=True; lines(d,2)
@@ -103,8 +103,8 @@ def sheet(d,f):
     table(d,[["Weak point","One fact and its source number","Why it still matters","School safeguard (or why none fits)"],["\n\n\n","","",""]],[1.3,2.1,1.7,1.9])
     d.add_paragraph("Share: Tell a neighbor one answer and why. What did they add or ask?"); lines(d,1)
     d.add_heading("Build",2)
-    d.add_paragraph(f'Your build sheet is next: {f["build"]["title"]}. Prototype path: build it. Wireframe path: {f["wire"]}')
-    p=d.add_paragraph(); p.add_run("Want more? ").bold=True; p.add_run("Ask for one of these activity sheets: "+"; ".join(f'{c.THEMES[x["k"]]["name"]}: {x["title"]}' for x in f["extra"])+".")
+    d.add_paragraph(f'Your Activity Sheet is next: {f["build"]["title"]}. Prototype path: build it. Wireframe path: {f["wire"]}')
+    p=d.add_paragraph(); p.add_run("Want more? ").bold=True; p.add_run("Ask for one of these Want More Sheets: "+"; ".join(f'{c.THEMES[x["k"]]["name"]}: {x["title"]}' for x in f["extra"])+".")
     d.add_heading("Read more",3); sources(d,f["srcs"])
     act(d,f,f["build"],f'm{f["n"]}')
 
@@ -203,15 +203,15 @@ d.add_heading("Question look-fors",1)
 LOOK={1:["Machines slowed or damaged the attack; they did not stop Rome.","Any date with a reason tied to loss of freedom.","Mountains separate and protect."],2:["Tyre was offshore.","Either, supported.","Names a real channel and weak point."],3:["Supplies and help could not arrive by sea.","Who wrote it, when, and whether other accounts agree.","Reasoned view; keep discussion respectful."],4:["Any order with a reason.","More pullers, more force, longer throw.","Confusion, conflict, or slow decisions."],5:["Cause paired with evidence that could test it.","Either view with the eastern half addressed.","A real rule and its reason."],6:["Water protected other sides.","Walls that held before could be broken.","A realistic protection."],7:["Libraries reopened; later events also mattered.","Water and transport; flood or route for attack.","A real record with a reason."],8:["Engineers from Southwest Asia built it.","Also long siege and other pressures.","Heavier weight usually throws harder, up to the limits of the build."],9:["Any ranking with evidence.","Admitting failure is unlikely to be boasting; compare other accounts.","Lake farming; island can be cut off."],10:["Divided leadership and weaker forces.","Resentment of rule by force.","A real belonging practice."]}
 table(d,[["Fall","Q5","Q6","Q7"]]+[[x["name"]]+LOOK[x["n"]] for x in F],[1.6,1.8,1.8,1.8],size=9)
 d.add_heading("Question sheets and videos",1)
-p=d.add_paragraph("Before class: open the folder "); link(p,reading.FOLDER,"Siege Science Student Sheets"); p.add_run(", choose Share, and give students view access (your school domain, or anyone with the link). The folder holds all 50 sheets, so one setting covers them. Without it, the copy links will not work for students. Test one link from a student account.")
-d.add_paragraph("All student writing now happens in Google Docs. The web page has no typing boxes. It records that a student tapped a copy button and checked a box, but it cannot see inside a Doc, so collect the copies in Google Classroom.")
-d.add_paragraph("Each student makes two copies for the chosen fall: the question sheet (questions 1 to 10, notes and warm-ups) and the main activity sheet (design plan, sections 3 to 5, fix it log and exhibit card). Each Want more activity adds one more sheet. The paper packet still works as a no-computer option.")
+p=d.add_paragraph("Before class: open the folder "); link(p,reading.FOLDER,"Siege Science Sheets - USE THESE"); p.add_run(", choose Share, and give students view access (your school domain, or anyone with the link). The folder holds all 50 sheets, so one setting covers them. Without it, the copy links will not work for students. Test one link from a student account.")
+d.add_paragraph("The page and the sheets use the same step numbers (1 Start to 7 Exhibit) and part codes (3A to 7F). All student writing happens in Google Docs. The web page has no typing boxes. It records that a student tapped a copy button and checked a box, but it cannot see inside a Doc, so collect the copies in Google Classroom.")
+d.add_paragraph("Each student makes two copies for the chosen fall: the Question Sheet (steps 3 and 4) and the Activity Sheet (steps 5, 6 and 7). Each optional Want more activity adds one Want More Sheet. Students turn in the Question Sheet and Activity Sheet at step 7. Show the class the step table on the Start page before they begin. The folder to share is named Siege Science Sheets - USE THESE; do not share the folder marked OLD. The paper packet still works as a no-computer option.")
 table(d,[["Fall","Question sheet","Video 1 (Read)","Video 2 (Think)"]]+[[f["name"],"","",""] for f in F],[1.6,1.1,2.15,2.15],size=9)
 t=d.tables[-1]
 for r,f in enumerate(F,1):
     for col,(u,label) in enumerate([(f["doc"],"Make a copy"),("https://www.youtube.com/watch?v="+f["rv"]["id"],f["rv"]["title"]),("https://www.youtube.com/watch?v="+f["tv"]["id"],f["tv"]["title"])],1):
         cell=t.cell(r,col); cell.text=""; link(cell.paragraphs[0],u,label)
-d.add_heading("Activity sheets (sections 3, 4 and 5)",1)
+d.add_heading("Activity Sheets and Want More Sheets",1)
 d.add_paragraph("Each title opens a copy of that sheet.")
 table(d,[["Fall","Main build","Want more 1","Want more 2","Want more 3"]]+[[f["name"],"","","",""] for f in F],[1.1,1.35,1.35,1.35,1.35],size=8)
 t=d.tables[-1]
@@ -219,7 +219,7 @@ for r,f in enumerate(F,1):
     for col,a in enumerate([f["build"]]+f["extra"],1):
         cell=t.cell(r,col); cell.text=""; link(cell.paragraphs[0],a["doc"],a["title"])
 d.add_heading("Practice simulators",1)
-d.add_paragraph("Every build and test page has a simulator: 40 in all. Each uses made-up practice numbers, not historical or lab data, and none was compared with a physical build. Students can use one to predict or rehearse, then record real test results. If a team cannot build or test, have them write the word simulator beside those numbers on the sheet. Simulator settings reset when a student leaves the page.")
+d.add_paragraph("Every build and test page has a simulator: 40 in all. Each uses made-up practice numbers, not historical or lab data, and none was compared with a physical build. Students can use one to predict or rehearse, then record real test results. If a team cannot build or test, have them write the word simulator beside those numbers in part 6B. Simulator settings reset when a student leaves the page.")
 d.add_heading("Look-fors for questions 1, 2, 9 and 10",2)
 table(d,[["Fall","Q1","Q2","Q9","Q10"]]+[[x["name"]]+reading.KEYS[x["n"]] for x in F],[1.2,1.45,1.45,1.45,1.45],size=8)
 d.add_paragraph("Questions 3, 4 and 8 ask what the student sees on the map or in the video, so accept accurate details. Look-fors for questions 5 to 7 are in the table above under Question look-fors.")

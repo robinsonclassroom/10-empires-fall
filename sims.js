@@ -22,7 +22,7 @@ function anim(ms,step,end){const t0=performance.now();const run=t=>{const k=Math
 function thrower(p,o,ping){let s=0;const log=o.set.map(()=>[]);const g=cv(p,260,"Launcher and the path of the pom-pom"),sc=o.sc||300;
  function scene(x,y,hit){R(g,0,0,700,260,"#fff");R(g,0,230,700,30,G);for(let m=0;m<=2;m+=.5){const X=60+m*sc;L(g,X,228,X,238);T(g,m+" m",X-14,254,{s:14})}
   L(g,25,230,60,205,M,8);L(g,42,230,42,218,INK,8);C(g,62,203,6,INK);
-  if(o.kind==="target"){const X=60+o.at*sc;R(g,X-22,196,44,34,null,M);T(g,"target",X-22,190,{s:14})}
+  if(o.kind==="target"){const X=60+o.at*sc;R(g,X-22,196,44,34,null,M);T(g,o.word||"target",X-22,190,{s:14})}
   if(o.kind==="blocks"){const X=60+o.at*sc;for(let i=0;i<12;i++){const c=i%3,r=Math.floor(i/3),moved=i>=12-(hit||0);R(g,X+c*18+(moved?30+c*8:0),212-r*18+(moved?r*18:0),16,16,G,M)}}
   if(o.kind==="card"){const X=60+o.at*sc;if(hit)R(g,X,224,44,6,M);else R(g,X,190,8,40,M);if(o.set[s][4])R(g,X-18,180,40,50,null,GRN)}
   if(x!=null)C(g,x,y,8)}
@@ -211,5 +211,12 @@ x10_0:[load,{label:"Design",set:[["2 floor strings",8],["4 floor strings",17],["
 x10_1:[find,{}],
 x10_2:[paint,{panels:PANELS,label:"Color and its meaning",colors:[["Red: crops",M],["Blue: water",BLUE],["Green: animals",GRN]]}],
 };
+Object.assign(cfg,{
+wz_levit:[ratio,{}],
+wz_hoop:launcher("Fulcrum spot",[["First fulcrum spot",3.0,.1],["New fulcrum spot",3.14,.08]],{kind:"target",at:1.0,word:"hoop"}),
+wz_castle:launcher("Wall",[["First wall",3.14,.08,.8,6],["Improved wall",3.14,.08,.55,3]],{kind:"blocks",at:.9}),
+wz_owl:[relay,{}],
+wz_cover:[emblem,{shape:"cover",wordLabel:"Book title",words:["Charms of Our Town","Our Stories","Things to Remember","How Things Work"]}],
+});
 return {keys:Object.keys(cfg),mount(key,node,ping){node.innerHTML="";const [f,o]=cfg[key];f(node,o,ping||(()=>{}))}};
 })();

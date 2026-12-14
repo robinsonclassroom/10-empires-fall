@@ -44,10 +44,12 @@ svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;backgr
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts button.on{background:var(--m);color:#fff}.gorow{display:inline-block;margin:10px 8px 4px 0}.simout{margin-top:8px}.verdict{font-size:1.1rem}meter{width:120px}
 .paint{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:8px 0}.paint button{aspect-ratio:1;padding:0;border:1px solid #9a8f7d;border-radius:3px}
 .story>div:first-of-type{margin-top:0}.story{border:3px solid var(--m);border-radius:12px;padding:12px;margin:10px 0;min-height:150px}.cords{display:flex;gap:18px;justify-content:center;text-align:center;margin:10px 0}.cords .k{line-height:.9;min-height:40px;color:var(--m)}
+.job{border:3px solid var(--m);background:#fff}.job ol{margin:6px 0;padding-left:22px}.job li{margin:4px 0}.ask{border-left:8px solid var(--m);background:var(--g,#DECFB2);border-radius:8px;padding:8px 14px;margin:12px 0}.ask .where{font-weight:700;color:var(--m);font-size:.85rem;text-transform:uppercase}.ask p{margin:4px 0}
+#wzbtn{background:var(--g);border-color:var(--g);color:var(--m);padding:4px 10px;font-size:.85rem;font-weight:700}.stations{display:grid;gap:10px}.stations button{background:var(--c);border-color:var(--c);color:#fff;text-align:center;padding:14px;font-weight:700}.stations small{display:block;font-weight:400}
 #msg{font-weight:700;color:var(--m);min-height:1.4em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div class="hrow"><b>Siege Science: When Great Powers Fall</b><button id="snd" aria-pressed="true">Sound: on</button></div>
+<header><div class="hrow"><b>Siege Science: When Great Powers Fall</b><span><button id="wzbtn">&#9733; STEAM Night</button> <button id="snd" aria-pressed="true">Sound: on</button></span></div>
 <div class="bar" role="progressbar" aria-label="Activity progress" aria-valuemin="0" aria-valuemax="7" id="pbar"><i></i></div><div id="ptext" aria-live="polite"></div><div class="tabs" id="tabs"></div></header>
 <main><div id="view"></div><p id="msg" aria-live="polite"></p></main>
 <nav><div><button id="back">&larr; Back</button><button id="next" class="pri">Mark complete &amp; next</button></div></nav>
@@ -56,7 +58,7 @@ const D=__DATA__;
 __SIMS__
 const STEPS=[["Start","Day 1"],["Choose","Day 1"],["Read","Day 2"],["Think","Day 2"],["Design","Day 3"],["Build & test","Days 4 to 6"],["Exhibit","Days 7 and 8"]];
 const KEY="siege-science-v1";
-let S={extra:null,step:0,done:[],sel:null,ans:{},trials:{},sound:true,filter:"all"};
+let S={steam:null,extra:null,step:0,done:[],sel:null,ans:{},trials:{},sound:true,filter:"all"};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -76,73 +78,125 @@ const ck=(id)=>`data-ck="${id}" ${S.ans[key(id)]?"checked":""}`;
 const mats=(a,p)=>a.mats.map((m,i)=>`<label class="chk"><input type="checkbox" ${ck(p+"_g"+i)}> ${esc(m)}</label>`).join("");
 const done=(a,p)=>a.steps.filter((_,i)=>S.ans[key(p+"_s"+i)]).length;
 const finished=(a,p)=>done(a,p)===a.steps.length;
-const actBox=(a,p,note)=>`<div class="box req"><h3>Your activity sheet (required)</h3><p>${note}</p><p><a class="bigbtn" data-doc="${p}_doc" href="${a.doc}" target="_blank" rel="noopener">Make my copy in Google Docs &rarr;</a></p><p class="st" data-docst>${S.ans[key(p+"_doc")]?"Already made it? Open your copy from Google Drive so you do not make a second one.":"Google will ask you to press Make a copy."}</p></div>`;
-function activity(a,p,f){return `<div class="box req"><h2>${esc(a.title)}</h2><p><span class="chip" style="--c:#${theme(a.k).hex}">${theme(a.k).name}</span> <b>Goal:</b> ${esc(a.goal)}</p><p class="st">Time: ${esc(a.time)}</p></div>
-<div class="box"><h3>1. Look at the design</h3>${a.svg}${p==="m"?"":`<h3>Materials</h3>${mats(a,p)}`}</div>
-<div class="box"><h3>2. Follow the steps</h3><p class="st">When a step says to fill in a table, use your Google Doc.</p><p id="scount" aria-live="polite"><b>${done(a,p)} of ${a.steps.length} steps done</b></p>${a.steps.map((t,i)=>`<label class="chk step"><input type="checkbox" ${ck(p+"_s"+i)}> <span><b>Step ${i+1}.</b> ${esc(t)}</span></label>`).join("")}${a.src.length?`<p class="st">Design and physics sources: ${cite(a.src)}</p>`:""}</div>
-<div class="box"><h3>Practice simulator</h3><p class="st">A practice model with made-up numbers. It is not historical data, and your real test may come out differently.</p><div id="sim" data-sim="${p==="m"?"m"+f.n:"x"+f.n+"_"+p.slice(1)}"></div></div>
+const fshort=f=>f.name.split(":")[0];
+const qname=f=>`Question Sheet - Fall ${f.n} ${fshort(f)}`;
+const aname=f=>`Activity Sheet - Fall ${f.n} ${fshort(f)}`;
+const xname=(f,a)=>`Want More Sheet - Fall ${f.n} ${a.title.replace("?","")}`;
+const job=(title,where,todo,when)=>`<div class="box job"><h2>${title}</h2><p><b>Where you write:</b> ${where}</p><p><b>What to do, in order:</b></p><ol>${todo.map(t=>`<li>${t}</li>`).join("")}</ol><p><b>You are done when</b> ${when}</p></div>`;
+const ask=(sheet,label,text)=>`<div class="ask"><span class="where">&#9998; Write in your ${sheet}</span><p><b>${label}.</b> ${text}</p></div>`;
+const sheetBox=(id,kind,name,url,sections)=>`<div class="box req"><h3>Your ${kind}</h3><p><b>File name:</b> ${esc(name)}<br>${sections}</p><p><a class="bigbtn" data-doc="${id}" href="${url}" target="_blank" rel="noopener">Make my copy of the ${kind} &rarr;</a></p><p class="st" data-docst>${S.ans[key(id)]?`Already made it? Open <b>Copy of ${esc(name)}</b> from Google Drive. Do not make a second one.`:`Press Make a copy. Your file will be called <b>Copy of ${esc(name)}</b>.`}</p></div>`;
+const actBox=(a,p,f)=>p==="m"?sheetBox("m_doc","Activity Sheet",aname(f),a.doc,"Sections 5A to 7F. You use this one file for steps 5, 6 and 7."):sheetBox(p+"_doc","Want More Sheet",xname(f,a),a.doc,"Sections A, B and C.");
+function activity(a,p,f){const m=p==="m",S_=m?"Activity Sheet":"Want More Sheet",A=m?"6A":"A",B=m?"6B":"B",C=m?"6C":"C";
+const top=m?job("Step 6: your job",`<b>Activity Sheet</b>, section STEP 6: BUILD &amp; TEST`,["Open your Activity Sheet.","Write your prediction in <b>6A</b> before you test.","Do the <b>Build checklist</b>. Wireframe path: draw your design instead.","Try the <b>practice simulator</b>.","Record your results in <b>6B</b>. Wireframe path: record simulator results and write 'simulator' next to them.","Answer <b>6C</b> and fill in <b>6D Fix it log</b>."],"6A to 6D have answers and you check the step 6 box at the bottom."):job("Want more (optional): your job",`<b>Want More Sheet</b>`,["Make your copy of the Want More Sheet.","Write your prediction in <b>A</b>.","Do the Build checklist and try the practice simulator.","Record in <b>B</b> and explain in <b>C</b>."],"A, B and C have answers. Then press Back to my main build.");
+return `<div class="box req"><h2>${esc(a.title)}</h2><p><span class="chip" style="--c:#${theme(a.k).hex}">${theme(a.k).name}</span> <b>Goal:</b> ${esc(a.goal)}</p><p class="st">Time: ${esc(a.time)}</p></div>
+${top}
+${actBox(a,p,f)}
+<div class="box"><h3>Look at the design</h3>${a.svg}${m?"":`<h3>Materials</h3>${mats(a,p)}`}</div>
+${ask(S_,A+" Predict (before you test)",esc(a.predict))}
+<div class="box"><h3>Build checklist</h3><p id="scount" aria-live="polite"><b>${done(a,p)} of ${a.steps.length} tasks done</b></p>${a.steps.map((t,i)=>`<label class="chk step"><input type="checkbox" ${ck(p+"_s"+i)}> <span><b>Task ${i+1}.</b> ${esc(t)}</span></label>`).join("")}<p class="st">When a task says to fill in a table, use <b>${B}</b> in your ${S_}.</p>${a.src.length?`<p class="st">Design and physics sources: ${cite(a.src)}</p>`:""}</div>
+<div class="box"><h3>Practice simulator</h3><p class="st">Nothing to write on this box. It is a practice model with made-up numbers, not historical data, and your real test may come out differently.</p><div id="sim" data-sim="${m?"m"+f.n:"x"+f.n+"_"+p.slice(1)}"></div></div>
 ${a.launch?rangeBox():""}
-${actBox(a,p,"Write these in your Doc: section 3 Predict, section 4 Record and section 5 Explain.")}
+${ask(S_,B+" Record your results",`Fill in the table. Columns: ${a.cols.map(esc).join(", ")}.`)}
+${ask(S_,C+" Explain",a.qs.map((q,i)=>`<br>${C} question ${i+1}: ${esc(q[0])}`).join(""))}
+${m?ask(S_,"6D Fix it log","What broke or confused people, and what did you change?"):""}
 <div class="box"><details><summary>Word help</summary>${f.sheet.words.map(w=>`<p><b>${esc(w[0])}:</b> ${esc(w[1])}</p>`).join("")}</details></div>`}
 const extraView=f=>`${banner(f)}<p><button data-x="close">&larr; Back to my main build</button></p>${activity(f.extra[S.extra],"x"+S.extra,f)}<p><button data-x="close">&larr; Back to my main build</button></p>`;
-const rangeBox=()=>`<div class="box"><h3>Range tool (an ideal model)</h3><p>No air resistance, level ground.${cite([30])} Real launchers will differ from these numbers.</p>
+const rangeBox=()=>`<div class="box"><h3>Range tool (an ideal model)</h3><p class="st">Extra tool. Nothing to write.</p><p>No air resistance, level ground.${cite([30])} Real launchers will differ from these numbers.</p>
 <label for="ang">Launch angle: <span id="angv"></span></label><input type="range" id="ang" min="10" max="80" value="45" style="width:100%">
 <label for="spd">Launch speed: <span id="spdv"></span></label><input type="range" id="spd" min="1" max="8" step="0.5" value="4" style="width:100%">
 <canvas id="cv" width="700" height="280" role="img" aria-label="Path of the launched object"></canvas><p id="rng" aria-live="polite"></p><button id="fire" class="pri">Launch</button></div>`;
-const docBox=(f,q)=>`<div class="box req"><h3>Your question sheet (required)</h3><p>Make your own copy. ${q}</p><p><a class="bigbtn" data-doc="doc" href="${f.doc}" target="_blank" rel="noopener">Make my copy in Google Docs &rarr;</a></p><p class="st" data-docst>${S.ans[key("doc")]?"Already made it? Open your copy from Google Drive so you do not make a second one.":"Google will ask you to press Make a copy. You need this before you can go on."}</p></div>`;
-const video=(v,q)=>`<div class="box video"><h3>Watch: helps with question ${q}</h3><a class="vcard" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">&#9654;</span><span>${esc(v.title)}<br><span class="st">Opens in a new tab. Come back here when you finish.</span></span></a><p><b>Watch for:</b> ${esc(v.task)}</p></div>`;
+const docBox=(f,sections)=>sheetBox("doc","Question Sheet",qname(f),f.doc,sections);
+const video=(v,q)=>`<div class="box video"><h3>Watch: ${q===4?"Video 1":"Video 2"} (for question ${q})</h3><a class="vcard" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">&#9654;</span><span>${esc(v.title)}<br><span class="st">Opens in a new tab. Come back here when you finish.</span></span></a></div>${ask("Question Sheet","Question "+q,esc(v.task))}`;
 const check=(id,text)=>`<label class="chk step"><input type="checkbox" ${ck(id)}> <span>${text}</span></label>`;
 const VIEWS=[
-()=>`<div class="box req"><h2>Why do great powers fall?</h2><p><b>Goal:</b> Look for patterns in the past that help you think about groups you belong to today.</p>${D.lead.map(x=>`<p>${esc(x[0])}${cite(x[1])}</p>`).join("")}</div>
+()=>`${job("Step 1: your job","Nothing to write yet.",["Read this page.","Think about which weak point matters most. You will write it down in step 3.","Press <b>Mark complete &amp; next</b>."],"you have read the page.")}
+<div class="box req"><h2>Why do great powers fall?</h2><p><b>Goal:</b> Look for patterns in the past that help you think about groups you belong to today.</p>${D.lead.map(x=>`<p>${esc(x[0])}${cite(x[1])}</p>`).join("")}</div>
+<div class="box req"><h3>Coming to STEAM Night?</h3><p>The five wizarding stations are here too.</p><button data-wz="list">&#9733; Open the STEAM Night stations</button></div>
+<div class="box"><h3>What you will do, and where you write</h3><table><tr><th>Step</th><th>You will</th><th>Write in</th></tr><tr><td>1 Start</td><td>Read why powers fall</td><td>Nothing</td></tr><tr><td>2 Choose</td><td>Pick one fall</td><td>Nothing</td></tr><tr><td>3 Read</td><td>Read, watch, answer questions 1 to 4</td><td>Question Sheet</td></tr><tr><td>4 Think</td><td>Answer questions 5 to 10</td><td>Question Sheet</td></tr><tr><td>5 Design</td><td>Plan your build</td><td>Activity Sheet</td></tr><tr><td>6 Build &amp; test</td><td>Predict, build, record, explain</td><td>Activity Sheet</td></tr><tr><td>7 Exhibit</td><td>Make your exhibit card and turn in</td><td>Activity Sheet</td></tr></table></div>
 <div class="box"><h3>Five kinds of weak points</h3><table><tr><th>Weak point</th><th>Look for</th></tr>${D.weak.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td></tr>`).join("")}</table></div>
 <div class="box"><h3>The physics of the siege</h3>${D.physics.map(x=>`<p>${esc(x[0])}${cite(x[1])}</p>`).join("")}<p class="st">These are classroom models. Targets are rings or boxes, never people.</p></div>
-<div class="box"><h3>Think ahead</h3><p>Which weak point do you think matters most, and why? You will write your prediction in your question sheet after you choose your fall.</p></div>`,
-()=>`<div class="box"><h2>Choose 1 of 10 falls</h2><p>The color shows the main STEAM skill you will use.</p><div class="filters"><button data-f="all" class="${S.filter==="all"?"on":""}" aria-pressed="${S.filter==="all"}">All</button>${Object.entries(D.themes).map(([k,t])=>`<button data-f="${k}" style="--c:#${t.hex}" class="${S.filter===k?"on":""}" aria-pressed="${S.filter===k}">${t.name}</button>`).join("")}</div></div>
+<div class="box"><h3>Think ahead</h3><p>Which weak point do you think matters most, and why? Keep your idea. You will write it in your Question Sheet, section <b>3A</b>.</p></div>`,
+()=>`${job("Step 2: your job","Nothing to write yet.",["Tap one fall.","Press <b>Mark complete &amp; next</b>."],"one fall is selected.")}<div class="box"><h2>Choose 1 of 10 falls</h2><p>The color shows the main STEAM skill you will use.</p><div class="filters"><button data-f="all" class="${S.filter==="all"?"on":""}" aria-pressed="${S.filter==="all"}">All</button>${Object.entries(D.themes).map(([k,t])=>`<button data-f="${k}" style="--c:#${t.hex}" class="${S.filter===k?"on":""}" aria-pressed="${S.filter===k}">${t.name}</button>`).join("")}</div></div>
 <div class="grid">${D.falls.filter(f=>S.filter==="all"||f.k===S.filter).map(f=>`<button class="fall ${S.sel===f.n?"sel":""}" style="--c:#${theme(f.k).hex}" data-n="${f.n}" aria-pressed="${S.sel===f.n}"><span class="chip">${theme(f.k).name}</span><h3>${f.n}. ${esc(f.name)}</h3><div>${esc(f.when)}</div><div><b>Build:</b> ${esc(f.project)}</div><div class="st">${f.launcher?"Includes a catapult or trebuchet link":"No launcher history in this one"}</div></button>`).join("")}</div>`,
-()=>{const f=fall();if(!f)return need();const p=f.sheet;return `${banner(f)}<div class="box req"><p><b>Goal:</b> ${esc(p.goal)}</p></div>
-${docBox(f,"Keep it open in a second tab and answer as you read. Questions 1 to 4 go with this page.")}
-<div class="box"><h3>Where in the world</h3><p class="st">Helps with question 3</p><p>${esc(p.where)}${cite(p.where_src)}</p><div class="mapwrap">${f.map}</div><p class="st">Borders are approximate and may not match the exact year of the story. City dots are placed by approximate modern location.${cite(f.n===8?[40,41,42]:[40,41])}</p><button data-zoom="1">Make map bigger</button><p><b>${esc(f.lens)}</b></p><h3>What happened</h3><p class="st">Helps with questions 1 and 2</p>${f.story.map(x=>`<p>${esc(x[0])}${cite(x[1])}</p>`).join("")}</div>
-<div class="box"><h3>Dig deeper</h3><p class="st">Open all three parts. They help with questions 1 and 2.</p>${f.more.map((x,i)=>`<details><summary>Part ${i+1} of 3</summary><p>${esc(x[0])}${cite(x[1])}</p><p class="st">Stop and jot: write the most important detail in your Doc, under Notes and warm-ups.</p></details>`).join("")}</div>
-${video(f.rv,4)}
-<div class="box req"><h3>${esc(p.box[0])}</h3><p>${esc(p.box[1])}</p></div>
+()=>{const f=fall();if(!f)return need();const p=f.sheet,Q="Question Sheet";return `${banner(f)}
+${job("Step 3: your job","<b>Question Sheet</b>, section STEP 3: READ",["Make your copy of the Question Sheet and keep it open in a second tab.","Write your prediction in <b>3A</b>.","Read <b>What happened</b> and <b>Dig deeper</b>. Take notes in <b>3B</b>, then answer <b>questions 1 and 2</b>.","Study the map, then answer <b>question 3</b>.","Watch Video 1, then answer <b>question 4</b>."],"3A, 3B and questions 1 to 4 have answers and you check the step 3 box at the bottom.")}
+<div class="box req"><p><b>Goal:</b> ${esc(p.goal)}</p></div>
+${docBox(f,"This page uses the section STEP 3: READ.")}
+${ask(Q,"3A My prediction (before you read)","Which of the five weak points do you think matters most, and why?")}
 <div class="box"><h3>Words to know</h3>${p.words.map(w=>`<p><b>${esc(w[0])}:</b> ${esc(w[1])}</p>`).join("")}</div>
-<div class="box"><h3>Evidence A</h3><p>${esc(f.ab[0][0])}${cite(f.ab[0][1])}</p><h3>Evidence B</h3><p>${esc(f.ab[1][0])}${cite(f.ab[1][1])}</p><p class="st">Both are summaries in our words, not quotations.</p></div>
-<div class="box"><details><summary>Read more (optional)</summary>${srcList(f.srcs)}</details><p><b>Puzzle to think about:</b> ${esc(f.puzzle)}</p></div>
-<div class="box req">${check("r_done","I answered questions 1 to 4 in my Google Doc copy.")}</div>`},
-()=>{const f=fall();if(!f)return need();return `${banner(f)}<div class="box req"><h2>Think like a historian</h2><p>Work through the three warm-ups, then answer questions 5 to 10. All your writing goes in your Google Doc.</p></div>
-${docBox(f,"Questions 5 to 10 go with this page.")}
-<div class="box"><h3>Warm-up 1: Test the evidence</h3><p class="st">Helps with questions 5, 6 and 7</p><p><b>Evidence A:</b> ${esc(f.ab[0][0])}${cite(f.ab[0][1])}</p><p><b>In your Doc:</b> What question could this help answer?</p><p><b>Evidence B:</b> ${esc(f.ab[1][0])}${cite(f.ab[1][1])}</p><p><b>In your Doc:</b> What does this add that Evidence A does not?</p></div>
+<div class="box req"><h3>${esc(p.box[0])}</h3><p>${esc(p.box[1])}</p></div>
+<div class="box"><h3>What happened</h3><p class="st">For questions 1 and 2</p>${f.story.map(x=>`<p>${esc(x[0])}${cite(x[1])}</p>`).join("")}</div>
+<div class="box"><h3>Dig deeper</h3><p class="st">Open all three parts. For 3B and questions 1 and 2.</p>${f.more.map((x,i)=>`<details><summary>Part ${i+1} of 3</summary><p>${esc(x[0])}${cite(x[1])}</p><p class="st">&#9998; Question Sheet, 3B, Part ${i+1}: the most important detail.</p></details>`).join("")}</div>
+${ask(Q,"Question 1",esc(f.rq[0]))}${ask(Q,"Question 2",esc(f.rq[1]))}
+<div class="box"><h3>Where in the world</h3><p class="st">For question 3</p><p>${esc(p.where)}${cite(p.where_src)}</p><div class="mapwrap">${f.map}</div><p class="st">Borders are approximate and may not match the exact year of the story. City dots are placed by approximate modern location.${cite(f.n===8?[40,41,42]:[40,41])}</p><button data-zoom="1">Make map bigger</button></div>
+${ask(Q,"Question 3",esc(f.lens.replace("Map it: ","Map: ")))}
+${video(f.rv,4)}
+<div class="box"><details><summary>Read more (optional, nothing to write)</summary>${srcList(f.srcs)}</details><p><b>Puzzle to think about (nothing to write):</b> ${esc(f.puzzle)}</p></div>
+<div class="box req">${check("r_done","Step 3 is finished: my Question Sheet has 3A, 3B and questions 1 to 4.")}</div>`},
+()=>{const f=fall();if(!f)return need();const Q="Question Sheet";return `${banner(f)}
+${job("Step 4: your job","<b>Question Sheet</b>, section STEP 4: THINK",["Open the copy of the Question Sheet you made in step 3.","Do <b>4A Warm-up 1</b>, then answer <b>questions 5, 6 and 7</b>.","Watch Video 2, then answer <b>question 8</b>.","Read Warm-up 2, plan an answer in <b>4B</b>, then answer <b>questions 9 and 10</b>.","Talk with a neighbor (<b>4C</b>) and fill in your weak point card (<b>4D</b>)."],"4A to 4D and questions 5 to 10 have answers and you check the step 4 box at the bottom.")}
+<div class="box req"><h2>Think like a historian</h2></div>
+${docBox(f,"This page uses the section STEP 4: THINK.")}
+<div class="box"><h3>4A Warm-up 1: Test the evidence</h3><p><b>Evidence A:</b> ${esc(f.ab[0][0])}${cite(f.ab[0][1])}</p><p><b>Evidence B:</b> ${esc(f.ab[1][0])}${cite(f.ab[1][1])}</p><p class="st">Both are summaries in our words, not quotations.</p></div>
+${ask(Q,"4A Warm-up 1","Evidence A: What question could this help answer?<br>Evidence B: What does this add that Evidence A does not?")}
+${f.sheet.qs.map((x,i)=>ask(Q,"Question "+(5+i),`${esc(x[0])}: ${esc(x[1])}`)).join("")}
 ${video(f.tv,8)}
-<div class="box"><h3>Warm-up 2: See how a strong answer works</h3><p>Practice question: why is the lunch line slow?</p><p><b>Claim</b> (your answer): The line is slow because there is one register.<br><b>Evidence</b> (what you saw): We counted students waiting at that register.<br><b>Reasoning</b> (why it matters): One register can only help one person at a time.</p><p class="st">This is an invented example for practice.</p></div>
-<div class="box"><h3>Warm-up 3: Plan one answer</h3><p class="st">Helps with questions 6, 9 and 10</p><p><b>In your Doc:</b> write a claim, your evidence with its source number, and your reasoning.</p></div>
-<div class="box"><h3>Share</h3><p>Tell a neighbor one answer and why. What did they add or ask?</p><p><b>In your Doc:</b> write what your neighbor added or asked.</p></div>
-<div class="box req">${check("t_done","I answered questions 5 to 10 in my Google Doc copy.")}</div>`},
-()=>{const f=fall();if(!f)return need();const a=f.build;return `${banner(f)}<div class="box req"><h2>Plan it: ${esc(a.title)}</h2><p><b>Goal:</b> ${esc(a.goal)}</p></div>
-<div class="box"><h3>1. Look at the design</h3>${a.svg}</div>
-<div class="box"><h3>2. Gather your materials</h3>${mats(a,"m")}</div>
-<div class="box"><h3>3. Plan it in your Doc</h3><p><b>Prototype path:</b> build it on the next screen. <b>Wireframe path:</b> ${esc(f.wire)}</p><p>Fill in <b>My design plan</b>: your path, team and design.</p></div>
-${actBox(a,"m","This one sheet holds your plan, sections 3 to 5, your fix it log and your exhibit card.")}
-<div class="box"><h3>Safety</h3><ul>${D.safety.map(x=>`<li>${esc(x[0])}${cite(x[1])}</li>`).join("")}</ul></div>`},
+<div class="box"><h3>Warm-up 2: See how a strong answer works</h3><p class="st">Read only. Nothing to write.</p><p>Practice question: why is the lunch line slow?</p><p><b>Claim</b> (your answer): The line is slow because there is one register.<br><b>Evidence</b> (what you saw): We counted students waiting at that register.<br><b>Reasoning</b> (why it matters): One register can only help one person at a time.</p><p class="st">This is an invented example for practice.</p></div>
+${ask(Q,"4B Warm-up 3: Plan one answer","Pick question 9 or 10. Write a claim, your evidence with its source number, and your reasoning.")}
+${ask(Q,"Question 9",esc(f.tq[0]))}${ask(Q,"Question 10",esc(f.tq[1]))}
+${ask(Q,"4C Share","Tell a neighbor one answer and why. What did they add or ask?")}
+${ask(Q,"4D My weak point card","The weak point that mattered most, one fact with its source number, why it still matters, and one rule or habit that could help our school (or why none fits).")}
+<div class="box req">${check("t_done","Step 4 is finished: my Question Sheet has 4A to 4D and questions 5 to 10.")}</div>`},
+()=>{const f=fall();if(!f)return need();const a=f.build,A="Activity Sheet";return `${banner(f)}
+${job("Step 5: your job","<b>Activity Sheet</b>, section STEP 5: DESIGN",["Make your copy of the Activity Sheet. It is a new file, different from the Question Sheet.","Look at the design and check off your materials.","Read the safety rules.","Fill in <b>5A</b>, <b>5B</b> and <b>5C</b>, then show your teacher."],"5A to 5C have answers and you check the step 5 box at the bottom.")}
+<div class="box req"><h2>Plan it: ${esc(a.title)}</h2><p><b>Goal:</b> ${esc(a.goal)}</p></div>
+${actBox(a,"m",f)}
+<div class="box"><h3>Look at the design</h3>${a.svg}</div>
+<div class="box"><h3>Gather your materials</h3>${mats(a,"m")}</div>
+<div class="box"><h3>Safety</h3><ul>${D.safety.map(x=>`<li>${esc(x[0])}${cite(x[1])}</li>`).join("")}</ul></div>
+${ask(A,"5A My path",`Prototype (build it in step 6) or wireframe? Wireframe means: ${esc(f.wire)}`)}
+${ask(A,"5B My team and jobs","Who is the builder, the historian and the tester?")}
+${ask(A,"5C My design","What will it look like, and what is the most important part?")}
+<div class="box req">${check("d_done","Step 5 is finished: my Activity Sheet has 5A, 5B and 5C.")}</div>`},
 ()=>{const f=fall();if(!f)return need();if(S.extra!==null&&f.extra[S.extra])return extraView(f);return `${banner(f)}${activity(f.build,"m",f)}
-<div class="box"><h3>Fix it log</h3><p>In your Doc, write what broke or confused people and what you changed.</p></div>
-<div class="box"><h3>Want more? Tap a button to open another activity</h3><p class="st">Optional. Each one has a picture, steps, a practice simulator and its own Google Doc.</p><div class="more">${f.extra.map((x,i)=>`<button data-x="${i}" style="--c:#${theme(x.k).hex}"><span class="tag">${theme(x.k).name.toUpperCase()}</span><span class="nm">${esc(x.title)}</span><span class="go">${finished(x,"x"+i)?"&#10003; Done. Open again":"Open activity &rarr;"}</span></button>`).join("")}</div></div>`},
-()=>{const f=fall();if(!f)return need();const leg=f.sheet.legacy;return `${banner(f)}<div class="box req"><h2>My exhibit card</h2><p>Open your copy of the <b>${esc(f.build.title)}</b> sheet from Google Drive. Fill in <b>My exhibit card</b> at the end.</p>
-<ul><li>Claim: why did this power fall?</li><li>Evidence: at least 3 facts, each with its source number</li><li>Reasoning, including a second weak point</li><li>Why it still matters today</li><li>School council safeguard, or why no honest link fits</li><li>Sources you used</li></ul>
-${leg?`<p><b>Clue:</b> ${esc(leg[0])}${cite(leg[1])}</p>`:""}
-<p><a href="${f.build.doc}" data-doc="m_doc" target="_blank" rel="noopener">I do not have a copy yet. Make one.</a></p>
-${check("ex_done","I finished my exhibit card and turned in my Docs on Google Classroom.")}</div>
+<div class="box req">${check("b_done","Step 6 is finished: my Activity Sheet has 6A to 6D.")}</div>
+<div class="box"><h3>Want more? (optional)</h3><p class="st">Tap a button to open another activity. Each one has its own Want More Sheet. You do not need these to finish.</p><div class="more">${f.extra.map((x,i)=>`<button data-x="${i}" style="--c:#${theme(x.k).hex}"><span class="tag">${theme(x.k).name.toUpperCase()}</span><span class="nm">${esc(x.title)}</span><span class="go">${finished(x,"x"+i)?"&#10003; Checklist done. Open again":"Open activity &rarr;"}</span></button>`).join("")}</div></div>`},
+()=>{const f=fall();if(!f)return need();const leg=f.sheet.legacy,A="Activity Sheet";return `${banner(f)}
+${job("Step 7: your job","<b>Activity Sheet</b>, section STEP 7: EXHIBIT",["Open <b>Copy of "+esc(aname(f))+"</b> from Google Drive.","Fill in <b>7A</b> to <b>7F</b>. This is your exhibit card.","Turn in <b>both</b> files on Google Classroom: your Question Sheet and your Activity Sheet."],"7A to 7F have answers, both files are turned in, and you check the step 7 box at the bottom.")}
+<div class="box req"><h2>My exhibit card</h2><p><a href="${f.build.doc}" data-doc="m_doc" target="_blank" rel="noopener">I never made my Activity Sheet. Make it now.</a></p></div>
+${ask(A,"7A Claim","Why did this power fall?")}
+${ask(A,"7B Evidence","At least 3 facts, each with its source number.")}
+${ask(A,"7C Reasoning","Connect your evidence to your claim. Name a second weak point.")}
+${ask(A,"7D Why it still matters today","Why should people care now?"+(leg?` <br><span class="st">Clue: ${esc(leg[0])}${cite(leg[1])}</span>`:""))}
+${ask(A,"7E School council safeguard","One rule or habit that would help our school with this kind of weak point. If no honest link fits, say why.")}
+${ask(A,"7F Sources I used","List the source numbers you used. All sources are at the bottom of this page.")}
+<div class="box req">${check("ex_done","Step 7 is finished: 7A to 7F are answered and I turned in both sheets on Google Classroom.")}</div>
 <div class="box"><h3>All sources for this fall</h3>${srcList(f.srcs)}</div>`}
 ];
-function progress(){const n=S.done.length;$("#pbar i").style.width=(n/STEPS.length*100)+"%";$("#pbar").setAttribute("aria-valuenow",n);$("#ptext").textContent=`${n} of ${STEPS.length} steps complete. Now: ${STEPS[S.step][0]} (${STEPS[S.step][1]})`}
-function render(msg){
- $("#tabs").innerHTML=STEPS.map((s,i)=>`<button data-s="${i}" class="${i===S.step?"on":""}">${S.done.includes(i)?"&#10003; ":""}${s[0]}</button>`).join("");
- $("#view").innerHTML=VIEWS[S.step]();$("#msg").textContent=msg||"";$("#back").disabled=S.step===0;
+function progress(){const n=S.done.length;$("#pbar i").style.width=(n/STEPS.length*100)+"%";$("#pbar").setAttribute("aria-valuenow",n);$("#ptext").textContent=`${n} of ${STEPS.length} steps complete. Now: Step ${S.step+1} ${STEPS[S.step][0]} (${STEPS[S.step][1]})`}
+function steamView(){const st=D.stations.find(x=>x.id===S.steam);
+const back=`<p><button data-wz="${st?"list":"close"}">&larr; ${st?"Back to the five stations":"Back to my fall steps"}</button></p>`;
+if(!st)return `${back}<div class="box req"><h2>STEAM Night: Wizarding Siege Science</h2><p>Five magic-themed stations built on real science and math. Nothing here is graded in your fall steps.</p></div>
+${job("Your job at STEAM Night","your paper <b>station sheet</b> at the table (no Google Doc)",["Tap a station below, or walk up to it.","Read the steps and try the practice simulator.","Do the real activity with an adult at the table.","Write your results on the station sheet."],"your station sheet is filled in.")}
+<div class="stations">${D.stations.map(x=>`<button data-wz="${x.id}" style="--c:#${x.color}">${esc(x.name)}<small>${x.area}: ${esc(x.goal)}</small></button>`).join("")}</div>${back}`;
+return `${back}<div class="box req"><h2>${esc(st.name)}</h2><p><span class="chip" style="--c:#${st.color}">${st.area}</span> <b>Your quest:</b> ${esc(st.goal)}</p></div>
+<div class="box"><h3>Look at the design</h3>${st.svg}<h3>Materials at the station</h3><ul>${st.mats.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>
+<div class="box"><h3>Safety</h3><p>Soft pom-poms only. Wear safety glasses at any launch lane. Never aim at a person.${cite([32,33])} Follow the adult at the table.</p></div>
+${ask("station sheet (paper)","Predict",esc(st.predict))}
+<div class="box"><h3>Do this</h3>${st.steps.map((t,i)=>`<label class="chk step"><input type="checkbox" ${ck("wz_"+st.id+"_s"+i)}> <span><b>Task ${i+1}.</b> ${esc(t)}</span></label>`).join("")}</div>
+<div class="box"><h3>Practice simulator</h3><p class="st">A practice model with made-up numbers. The real activity may come out differently.</p><div id="sim" data-sim="wz_${st.id}"></div></div>
+${ask("station sheet (paper)","Record",`Fill in: ${st.cols.map(esc).join(", ")}. Rows: ${st.rows.map(esc).join(", ")}.`)}
+<div class="box"><h3>${/^Real history/.test(st.fact[0])?"The real story":"Science fact"}</h3><p>${esc(st.fact[0])}${cite(st.fact[1])}</p></div>${back}`}
+function render(msg){const wz=!!S.steam;$("nav").style.display=wz?"none":"";
+ $("#tabs").innerHTML=STEPS.map((s,i)=>`<button data-s="${i}" class="${i===S.step?"on":""}">${S.done.includes(i)?"&#10003; ":""}${i+1} ${s[0]}</button>`).join("");
+ $("#view").innerHTML=wz?steamView():VIEWS[S.step]();$("#msg").textContent=msg||"";$("#back").disabled=S.step===0;
  $("#next").innerHTML=S.step===STEPS.length-1?"Finish":"Mark complete &amp; next";progress();
+ if(wz){$("#msg").textContent="";mountSim();return}
  const f=fall();if(S.step===5&&f){const x=S.extra!==null&&f.extra[S.extra],p=x?"x"+S.extra:"m";mountSim();if($("#cv"))draw(1);if(x)$("#next").innerHTML="Back to my main build"}
 }
 let lastPing=0;const ping=()=>{const t=Date.now();if(t-lastPing>900){lastPing=t;tone(SND.move)}};
 function mountSim(){const n=$("#sim");if(n)SIMS.mount(n.dataset.sim,n,ping)}
-function go(i){S.extra=null;S.step=i;save();render();scrollTo(0,0);tone(SND.move)}
+function go(i){S.steam=null;S.extra=null;S.step=i;save();render();scrollTo(0,0);tone(SND.move)}
 let anim;
 function draw(frac){const c=$("#cv");if(!c)return;const g=c.getContext("2d"),a=+$("#ang").value,v=+$("#spd").value,th=a*Math.PI/180,k=9.81;
  const R=v*v*Math.sin(2*th)/k,T=2*v*Math.sin(th)/k,sc=96;
@@ -153,8 +207,10 @@ function draw(frac){const c=$("#cv");if(!c)return;const g=c.getContext("2d"),a=+
  for(let i=1;i<=60*frac;i++){const t=T*i/60;x=20+v*Math.cos(th)*t*sc;y=260-(v*Math.sin(th)*t-k*t*t/2)*sc;g.lineTo(x,y)}
  g.stroke();g.fillStyle="#800016";g.beginPath();g.arc(x,y,7,0,7);g.fill();
  $("#rng").textContent=`Ideal range: ${R.toFixed(2)} meters. Time in the air: ${T.toFixed(2)} seconds.`}
-document.addEventListener("click",e=>{if(e.target.closest("a[data-doc]")){const d=e.target.closest("a[data-doc]");S.ans[key(d.dataset.doc)]="yes";save();const s=d.closest(".box").querySelector("[data-docst]");if(s)s.textContent="Copy opened in a new tab. Answer there, then come back.";$("#msg").textContent="";tone(SND.move);return}const b=e.target.closest("button");if(!b)return;
- if(b.id==="snd"){S.sound=!S.sound;save();setSnd();tone(SND.done)}
+document.addEventListener("click",e=>{if(e.target.closest("a[data-doc]")){const d=e.target.closest("a[data-doc]");S.ans[key(d.dataset.doc)]="yes";save();const s=d.closest(".box").querySelector("[data-docst]");if(s)s.textContent="Your sheet opened in a new tab. Press Make a copy there, then come back here.";$("#msg").textContent="";tone(SND.move);return}const b=e.target.closest("button");if(!b)return;
+ if(b.id==="wzbtn"){S.steam="list";save();render();scrollTo(0,0);tone(SND.move)}
+ else if(b.dataset.wz){S.steam=b.dataset.wz==="close"?null:b.dataset.wz;save();render();scrollTo(0,0);tone(SND.move)}
+ else if(b.id==="snd"){S.sound=!S.sound;save();setSnd();tone(SND.done)}
  else if(b.dataset.s!==undefined)go(+b.dataset.s);
  else if(b.dataset.zoom){const m=$(".mapwrap");const on=m.classList.toggle("big");b.textContent=on?"Make map smaller":"Make map bigger"}
  else if(b.dataset.f){S.filter=b.dataset.f;save();render()}
@@ -162,19 +218,19 @@ document.addEventListener("click",e=>{if(e.target.closest("a[data-doc]")){const 
  else if(b.dataset.x!==undefined){S.extra=b.dataset.x==="close"?null:+b.dataset.x;save();render();scrollTo(0,0);tone(SND.move)}
  else if((b.id==="back"||b.id==="next")&&S.step===5&&S.extra!==null){S.extra=null;save();render();scrollTo(0,0);tone(SND.move)}
  else if(b.id==="back")go(S.step-1);
- else if(b.id==="next"){const need={1:S.sel?null:"Pick one fall before you go on.",2:!S.ans[key("doc")]?"Make your copy of the question sheet first.":S.ans[key("r_done")]?null:"Answer questions 1 to 4, then check the box.",3:!S.ans[key("doc")]?"Make your copy of the question sheet first.":S.ans[key("t_done")]?null:"Answer questions 5 to 10, then check the box.",4:S.ans[key("m_doc")]?null:"Make your copy of the activity sheet first.",6:S.ans[key("ex_done")]?null:"Check the box when your exhibit card is finished."}[S.step];
+ else if(b.id==="next"){const q=S.ans[key("doc")],m=S.ans[key("m_doc")];const need={1:S.sel?null:"Step 2 is not finished: tap one fall.",2:!q?"Step 3 is not finished: make your copy of the Question Sheet.":S.ans[key("r_done")]?null:"Step 3 is not finished: answer 3A, 3B and questions 1 to 4, then check the step 3 box.",3:!q?"Step 4 is not finished: make your copy of the Question Sheet.":S.ans[key("t_done")]?null:"Step 4 is not finished: answer 4A to 4D and questions 5 to 10, then check the step 4 box.",4:!m?"Step 5 is not finished: make your copy of the Activity Sheet.":S.ans[key("d_done")]?null:"Step 5 is not finished: answer 5A to 5C, then check the step 5 box.",5:!m?"Step 6 is not finished: make your copy of the Activity Sheet.":S.ans[key("b_done")]?null:"Step 6 is not finished: answer 6A to 6D, then check the step 6 box.",6:S.ans[key("ex_done")]?null:"Step 7 is not finished: fill in 7A to 7F, turn in both sheets, then check the step 7 box."}[S.step];
    if(need){$("#msg").textContent=need;return}
    if(S.step>1&&!S.sel){go(1);return}
    const isNew=!S.done.includes(S.step);if(isNew)S.done.push(S.step);
    const last=S.step===STEPS.length-1,all=S.done.length===STEPS.length;if(!last)S.step++;S.extra=null;save();
-   render(last?(all?"All 7 steps complete. Great work! Turn in your Docs on Google Classroom.":"Saved. Some earlier steps still need to be marked complete."):"Step complete!");
+   render(last?(all?"All 7 steps complete. Great work! You finished your Question Sheet and Activity Sheet.":"Saved. Some earlier steps still need to be marked complete."):"Step complete!");
    if(!last)scrollTo(0,0);tone(all&&last?SND.finish:isNew?SND.done:SND.move)}
  else if(b.id==="fire"){cancelAnimationFrame(anim);const t0=performance.now();tone([[180,.12],[320,.18]]);const run=t=>{const p=Math.min(1,(t-t0)/900);draw(p);if(p<1)anim=requestAnimationFrame(run)};anim=requestAnimationFrame(run)}
 });
 document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.k){S.ans[key(t.dataset.k)]=t.value;save();}
- else if(t.dataset.ck){S.ans[key(t.dataset.ck)]=t.checked?"yes":"";save();const f=fall(),x=S.extra!==null&&f.extra[S.extra],a=x||f.build,p=x&&S.step===5?"x"+S.extra:"m";
-   const c=$("#scount");if(c&&/_s/.test(t.dataset.ck))c.innerHTML=`<b>${done(a,p)} of ${a.steps.length} steps done</b>${finished(a,p)?" Activity steps complete!":""}`;
+ else if(t.dataset.ck){S.ans[key(t.dataset.ck)]=t.checked?"yes":"";save();if(/^wz_/.test(t.dataset.ck)){if(t.checked)tone(SND.move);return}const f=fall(),x=S.extra!==null&&f.extra[S.extra],a=x||f.build,p=x&&S.step===5?"x"+S.extra:"m";
+   const c=$("#scount");if(c&&/_s/.test(t.dataset.ck))c.innerHTML=`<b>${done(a,p)} of ${a.steps.length} tasks done</b>${finished(a,p)?" Checklist complete!":""}`;
    if(t.checked)tone(/_s/.test(t.dataset.ck)&&finished(a,p)?SND.done:SND.move)}
  else if(t.id==="ang"||t.id==="spd")draw(1)});
 function setSnd(){$("#snd").textContent="Sound: "+(S.sound?"on":"off");$("#snd").setAttribute("aria-pressed",S.sound)}
